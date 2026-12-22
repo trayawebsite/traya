@@ -17,7 +17,10 @@ import type {
 // right content on publish (instant updates) while everything else stays cached.
 // Time-based `revalidate` is a safety net if the webhook isn't configured.
 
-const REVALIDATE = 3600; // 1h fallback
+// Keep this long: ~8,200 pages (17 locales x ~480 slugs) inherit it, and at 1h
+// crawler traffic alone exhausted Vercel's ISR-write and CPU quotas. Content
+// edits go live through the webhook, not through this timer.
+const REVALIDATE = 60 * 60 * 24 * 7; // 7d fallback
 
 function opts(tags: string[]) {
   return {next: {tags, revalidate: REVALIDATE}} as const;

@@ -404,6 +404,7 @@ export async function CategoryView({
                 {siblings.map((sib) => (
                   <li key={sib.slug}>
                     <Link
+                      prefetch={false}
                       href={`/categories/${sib.slug}`}
                       className="group flex items-center justify-between gap-3 rounded-2xl border border-traya-border bg-card p-4 shadow-sm transition-all duration-300 hover:border-traya-saffron/40 hover:shadow-md"
                     >

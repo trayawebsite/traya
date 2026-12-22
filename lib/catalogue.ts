@@ -4,9 +4,11 @@
 // Otherwise → falls back to content/product-catalogue.json.
 // Return shapes stay identical, so NO caller changes needed.
 // ─────────────────────────────────────────────────────────────────────────
+import {cache} from 'react';
 import catalogueData from '@/content/product-catalogue.json';
 import type {SanityImage, SpecRow, ProductForm, FeatureItem} from '@/sanity/lib/types';
 import {fileUrlForRef} from '@/sanity/lib/image';
+import {retrySoon} from '@/lib/retry-soon';
 
 // The 6 browse groups (mirror the home ProductGroups tiles + i18n Home.groups).
 export const GROUP_KEYS = ['alliums', 'powders', 'spices', 'herbs', 'nutraceutical', 'chemicals'] as const;
@@ -100,6 +102,7 @@ async function fetchSanityCategories(): Promise<CatalogueCategory[]> {
     return withProducts;
   } catch (err) {
     console.error('[catalogue] Sanity fetch failed, falling back to JSON:', err);
+    await retrySoon();
     return jsonCategories;
   }
 }
@@ -107,10 +110,11 @@ async function fetchSanityCategories(): Promise<CatalogueCategory[]> {
 // ── Public API ──────────────────────────────────────────────────────────
 // All functions are async now. Callers (server components) already support await.
 
-export async function getCategories(): Promise<CatalogueCategory[]> {
+// cache(): one page render calls this several times (metadata, page, related).
+export const getCategories = cache(async (): Promise<CatalogueCategory[]> => {
   if (useSanity) return fetchSanityCategories();
   return jsonCategories;
-}
+});
 
 export async function getGroups(): Promise<{key: GroupKey; categories: CatalogueCategory[]}[]> {
   const cats = await getCategories();
@@ -167,6 +171,7 @@ export async function getProductBySlug(
       }
     } catch (err) {
       console.error('[catalogue] Sanity product fetch failed:', err);
+      await retrySoon();
     }
   }
 
@@ -186,7 +191,7 @@ export async function getCategorySlugs(): Promise<string[]> {
       const slugs = await getSanitySlugs();
       if (slugs && slugs.length > 0) return slugs;
     } catch {
-      // fall through
+      await retrySoon(); // then fall through
     }
   }
   return jsonCategories.map((c) => c.slug);
@@ -199,7 +204,7 @@ export async function getProductSlugs(): Promise<string[]> {
       const slugs = await getSanitySlugs();
       if (slugs && slugs.length > 0) return slugs;
     } catch {
-      // fall through
+      await retrySoon(); // then fall through
     }
   }
   return jsonCategories.flatMap((c) => c.products.map((p) => p.slug));
