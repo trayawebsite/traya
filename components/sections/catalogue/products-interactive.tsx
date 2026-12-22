@@ -1,6 +1,7 @@
 'use client';
 
 import {useState, useMemo, type ReactNode} from 'react';
+import {useSearchParams} from 'next/navigation';
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import Image from 'next/image';
@@ -82,6 +83,14 @@ function ArrowIcon({className = 'text-traya-saffron-lo'}: {className?: string}) 
   );
 }
 
+// Opens the hub on the range named in the URL. Keyed so that navigating to a
+// different ?range= resets the active tab.
+export function ProductsFromUrl({groups}: {groups: Group[]}) {
+  const range = useSearchParams().get('range');
+  const initialRange: SuperKey = range === 'food' || range === 'chemicals' ? range : 'all';
+  return <ProductsInteractive key={initialRange} groups={groups} initialRange={initialRange} />;
+}
+
 export function ProductsInteractive({
   groups,
   initialRange = 'all'
@@ -90,9 +99,8 @@ export function ProductsInteractive({
   initialRange?: SuperKey;
 }) {
   const t = useTranslations('Catalogue');
-  // Initial range comes from the server (?range= read in the page), so the
-  // first render already shows the right tab   no client-only param read, no
-  // hydration mismatch. A user's tab click then takes over via normal state.
+  // Initial range comes from ?range= (see ProductsFromUrl); a user's tab click
+  // then takes over via normal state.
   const [activeSuper, setActiveSuper] = useState<SuperKey>(initialRange);
   const [query, setQuery] = useState('');
 
@@ -265,6 +273,7 @@ export function ProductsInteractive({
                   {g.categories.map((cat) => (
                     <li key={cat.slug}>
                       <Link
+                        prefetch={false}
                         href={`/categories/${cat.slug}`}
                         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-traya-border bg-card shadow-sm transition-all duration-300 hover:border-traya-saffron/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >

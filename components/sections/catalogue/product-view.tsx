@@ -263,6 +263,7 @@ export async function ProductView({
               {related.map((p) => (
                 <li key={p.slug}>
                   <Link
+                    prefetch={false}
                     href={`/products/${p.slug}`}
                     className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-traya-border bg-card p-6 transition-all duration-300 hover:border-traya-red/30 hover:bg-traya-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-traya-red/30"
                   >

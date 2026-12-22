@@ -1,17 +1,14 @@
+import {Suspense} from 'react';
 import {getTranslations} from 'next-intl/server';
 import {PageHero} from '@/components/ui/page-hero';
 import {Reveal} from '@/components/ui/reveal';
 import {SpecLine} from '@/components/sections/home/spec-line';
-import {ProductsInteractive} from './products-interactive';
+import {ProductsFromUrl, ProductsInteractive} from './products-interactive';
 import {getGroups} from '@/lib/catalogue';
 import {getSiteSettings} from '@/lib/site-settings';
 import {Download} from 'lucide-react';
 
-export async function ProductsHub({
-  initialRange = 'all'
-}: {
-  initialRange?: 'all' | 'food' | 'chemicals';
-}) {
+export async function ProductsHub() {
   const t = await getTranslations('Catalogue');
   const tg = await getTranslations('Home.groups');
   const groups = await getGroups();
@@ -54,7 +51,11 @@ export async function ProductsHub({
         </div>
 
         <div className="mt-8 border-t border-traya-border pb-16 pt-8">
-          <ProductsInteractive groups={serialized} initialRange={initialRange} />
+          {/* useSearchParams needs Suspense on a static page; the fallback is the
+              default hub view, so the prebuilt HTML is never empty. */}
+          <Suspense fallback={<ProductsInteractive groups={serialized} />}>
+            <ProductsFromUrl groups={serialized} />
+          </Suspense>
         </div>
       </PageHero>
     </Reveal>

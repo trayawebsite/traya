@@ -7,6 +7,7 @@
 
 import {projectId} from '@/sanity/env';
 import {fileUrlForRef} from '@/sanity/lib/image';
+import {retrySoon} from '@/lib/retry-soon';
 
 export type SiteSettings = {
   contact: {email: string; phone: string; address: string};
@@ -128,6 +129,7 @@ async function fetchFromSanity(): Promise<SiteSettings | null> {
     };
   } catch (err) {
     console.error('[site-settings] Sanity fetch failed, falling back to env:', err);
+    await retrySoon();
     return null;
   }
 }

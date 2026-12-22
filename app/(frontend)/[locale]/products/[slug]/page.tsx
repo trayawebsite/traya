@@ -6,15 +6,14 @@ import {routing} from '@/i18n/routing';
 import {ProductView} from '@/components/sections/catalogue/product-view';
 import {getProductBySlug, getProductSlugs} from '@/lib/catalogue';
 
-// If a slug is outside generateStaticParams (e.g., fallback JSON data when Sanity is partially populated),
-// we allow on-demand render so it doesn't hard 404.
+// Only the default locale is prebuilt; the other 16 render on first visit and are
+// then cached (ISR). Prebuilding every locale made ~8,200 pages per deployment.
+// This also covers slugs missing from generateStaticParams (JSON fallback data).
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const slugs = await getProductSlugs();
-  return routing.locales.flatMap((locale) =>
-    slugs.map((slug) => ({locale, slug}))
-  );
+  return slugs.map((slug) => ({locale: routing.defaultLocale, slug}));
 }
 
 export async function generateMetadata({
